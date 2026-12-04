@@ -218,8 +218,8 @@ session). In a task of its own, that session:
 `check` reads what applies: the named files gone, and with Bonsai STATE's `updated:` on or after the day of the
 person's answer.
 
-With Bonsai, the session runs `bonsai check` there until it reports no finding. Bonsai reports one format finding
-per file at a time, so fixing one may show the next: run it again after each fix.
+With Bonsai, the project's document findings show on its Status tab on the Desk, never in `check`. Bonsai reports
+one format finding per file at a time, so fixing one may show the next.
 
 On the Windows side that session uses Windows' tools only. Any kind of session can do these steps; the probe
 needs Claude Code. With no Bonsai and no handover file there is no prompt: nothing to paste, and Settle in reads not
