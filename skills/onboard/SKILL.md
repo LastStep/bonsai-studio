@@ -1,8 +1,6 @@
---- name: onboard description: "The onboarding runbook: how a session brings a project onto the studio around the
-studio's onboard command, step by step and who does each (the driving session, the person, the project's own session):
-the onboarding's own task, inspect, plan, the person's answer, the quiet moment, their batch, apply, the project's
-session, the never-edit probe, check. Open it when the person asks to bring a folder onto the studio, or to change or
-remove one that is on it."
+---
+name: onboard
+description: "The onboarding runbook: how a session brings a project onto the studio around the studio's onboard command, step by step and who does each (the driving session, the person, the project's own session): the onboarding's own task, inspect, plan, the person's answer, the quiet moment, their batch, apply, the project's session, the never-edit probe, check. Open it when the person asks to bring a folder onto the studio, or to change or remove one that is on it."
 ---
 
 <!-- skills/onboard/SKILL.md: the studio pack's onboarding runbook, loaded as studio:onboard; opened on demand. No
