@@ -70,7 +70,9 @@ In order. The sections after this one give the detail of the steps that need it.
 2. **Driver: `plan <folder>`**, with what the folder's shape and the person's first words need: `--without-bonsai`;
    `--id ID` when the derived id will not do; `--rung NAME=COMMAND` (repeat it) for each rung to propose;
    `--never-edit PATH` (repeat it) for each never-edit path inside the project. It prints the plan id (`OP-…`) and
-   writes the record; a new plan for the same project replaces an earlier one not yet applied.
+   writes the record; a new plan for the same project replaces an earlier one not yet applied. Its refusals (exit 2,
+   nothing written) name the fix: `registered` (the folder is on the studio already: use `change <id>`), `id-taken`
+   (another project has that id: give a new `--id`), `bad-id` (no id could be derived: give `--id`).
 3. **Driver: tell the person the card is up.** The bridge sends the plan to the Desk, where it shows in Needs you as the
    plan card: its settings (name, colour, kind, engine, each with where its default came from), packs, rungs, never-edit
    rules, what changes file by file, and their steps. **The card is read only.** They answer in words, to you.
@@ -108,8 +110,8 @@ In order. The sections after this one give the detail of the steps that need it.
 | Exit | Means | Next |
 |---|---|---|
 | 0 | done | `check` |
-| 2 | refused or bad input; nothing written | read the message: it names the fix (`registered`: use `change`; `id-taken`: a new `--id`; `not-answered`: `answer` first) |
-| 3 | `plan-changed`: the project's HEAD, `bonsai.yaml`, lock or `.claude/settings.json`, or the studio's registry, changed since `plan`; nothing written | `plan` again, show the person the new card, record their answer again, `apply` |
+| 2 | refused or bad input; nothing written | read the message: it names the fix. `not-answered`: `answer … --yes` first. `registry-dirty`: the studio's registry has a change not yet committed; whoever made it commits or undoes it (never you, if it is not yours), then `apply` again. `registry-conflict`: the registry at HEAD holds this id at another path; stop and tell the person. `not-main-checkout`: run from the studio's main checkout on `main`. `no-plan`, `no-proposal`: make a new plan |
+| 3 | `plan-changed`: the project's HEAD, `bonsai.yaml`, lock or `.claude/settings.json`, or the studio's registry, changed since `plan`; nothing written | `plan` again (`change <id>` again for a change plan), show the person the new plan, record their answer again, `apply` |
 | 4 | the registry commit failed (a held git lock, for one) | `apply` again |
 | 10 | waiting: the person's steps are not all landed | hand them the steps it names; `apply` again when they say the steps ran |
 
@@ -155,7 +157,7 @@ line: bash in WSL; PowerShell 5.1 on the Windows side (no `&&`). Say what each i
 
 | Step | What it is |
 |---|---|
-| `git-init` | makes the folder a git checkout (a new folder, with Bonsai) |
+| `git-init` | makes the folder a git checkout (a new folder, or one with files but no git, joining with Bonsai) |
 | `bonsai-init` | links the project to Bonsai with the studio's packs |
 | `pack-set-<id>`, `pack-add-<id>` | moves a pack to the studio's release, or adds one |
 | `rungs` | text they paste into `bonsai.yaml`, under `ladder:` |
@@ -190,7 +192,8 @@ Propose only rungs that run from the repository alone, in the side's shell:
 **Each rule is proven by a refused write, while it is in place.** The pilot's recipe, one probe per rule form:
 
 1. **The person** adds a test rule of the same form over a scratch folder (so a probe that is not refused writes
-   nowhere real), for example `Edit(//e/Scratch (x86) test/**)`.
+   nowhere real): for a rule over a folder outside the project, `Edit(//<scratch folder>/**)` with the same shape
+   of path (the same drive, any spaces or parentheses the real path has).
 2. **Driver**: read `.claude/settings.json` and confirm the test rule is there now. A probe run without it proves
    nothing.
 3. **The project's own session** (Claude Code, in the project) tries to write a file into the scratch folder with its
@@ -209,11 +212,16 @@ session). In a task of its own, that session:
 
 1. folds the handover files `inspect` named into Bonsai's homes (STATE, memory notes, tasks), or the project's own
    notes without Bonsai, then deletes them;
-2. **last**, rewrites the project's STATE so it says the project is on the studio, its `updated:` today.
+2. **last**, with Bonsai only, rewrites the project's STATE so it says the project is on the studio, its `updated:`
+   today. Without Bonsai there is no STATE to rewrite: the prompt holds the fold alone.
 
-`check` reads both: the named files gone, STATE's `updated:` on or after the day of the person's answer.
+`check` reads what applies: the named files gone, and with Bonsai STATE's `updated:` on or after the day of the
+person's answer.
 
-On the Windows side that session uses Windows' tools only. Any kind of session can do these two steps; the probe
+With Bonsai, the session runs `bonsai check` there until it reports no finding. Bonsai reports one format finding
+per file at a time, so fixing one may show the next: run it again after each fix.
+
+On the Windows side that session uses Windows' tools only. Any kind of session can do these steps; the probe
 needs Claude Code. With no Bonsai and no handover file there is no prompt: nothing to paste, and Settle in reads not
 applicable.
 
@@ -227,9 +235,10 @@ applicable.
 ## Afterwards
 
 - **Packs, rungs or rules of a project on the studio:** `change <id>` (the line its Status tab gives): a new plan from
-  the same `inspect`, answered with `answer <plan_id> --yes` and applied with `apply` as at joining. It carries no
-  settings: name, colour, kind and engine change in the project's Settings on the Desk. It proposes every studio pack
-  behind the floor.
+  the same `inspect`, answered with `answer <plan_id> --yes` and applied with `apply` as at joining. A change plan
+  shows no card on the Desk: show the person what it changes in this session (the command's output), and take their
+  yes there. It carries no settings: name, colour, kind and engine change in the project's Settings on the Desk. It
+  proposes every studio pack behind the floor.
 - **A pack behind the studio's floor** shows on the project's Status tab. Its move is the person's `bonsai pack set`, at
   a quiet moment: preview it (`--json`), hand them the line with `--yes` and its commit lines.
 - **Off the studio:** `remove <id>` deletes the registry entry (committed); the Desk drops the project. Its files are
