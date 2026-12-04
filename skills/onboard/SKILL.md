@@ -15,7 +15,7 @@ the rest: the order, the waiting, who does each step, and the checks the command
 Three people act, and every step below names one:
 
 - **The driving session** (you): runs the command, reads, hands over lines, records, logs.
-- **The person**: answers, and runs every command that writes in the project's person-only files.
+- **The person** (he, below): answers, and runs every command that writes in the project's person-only files.
 - **The project's own session**: does the writes inside the project that are not his (its notes, its STATE).
 
 The driver never writes inside the project, and never runs a line that is his.
@@ -88,8 +88,9 @@ In order. The sections after this one give the detail of the steps that need it.
    Run it once without `--yes` first if an edit is unclear: it prints what `--yes` would record and writes nothing.
    Rungs and packs are refused on a plan without Bonsai (`rungs-need-bonsai`).
 6. **Driver: `apply <plan_id>`, once, right after `answer`.** It checks the plan's fingerprint (below), makes a
-   missing folder, then looks for his steps. When the plan has any, they are not done yet: it prints them and the project's session prompt, and exits 10. A plan with no step of his goes straight on
-   to step 9's registry entry and exits 0.
+   missing folder, then looks for his steps. When the plan has any, they are not done yet: it prints them and the
+   project's session prompt, and exits 10. A plan with no step of his goes straight on to step 9's registry entry
+   and exits 0.
 7. **The person: a fresh Claude Code session first, where a pack brings a plugin** (below).
 8. **The person: his batch** (below). You hand him the lines; he runs them and tells you.
 9. **Driver: `apply <plan_id>` again.** It confirms each of his steps from the project's files, read only, then writes
