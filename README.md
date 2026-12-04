@@ -11,8 +11,9 @@ needs from that studio:
   this home (`~/.trinetra/`), the Windows home from WSL (`//mnt/c/Users/*/.trinetra/`), a WSL home from Windows by its
   two network names (`//wsl.localhost/*/home/*/.trinetra/`, `//wsl$/*/home/*/.trinetra/`), and a WSL home through
   WSLg's mount of it (`//mnt/wslg/distro/home/*/.trinetra/`), which a hand trial found reaches the real home.
-- **Two skills**: `studio:desk-asks` (how a question for the person reaches the Desk through `bonsai ask`) and
-  `studio:brief` (the daily brief, and its template).
+- **Three skills**: `studio:desk-asks` (how a question for the person reaches the Desk through `bonsai ask`),
+  `studio:brief` (the daily brief, and its template) and `studio:onboard` (the onboarding runbook: how a session
+  brings a project onto the studio around the studio's `onboard` command, and who does each step).
 - **One document kind**, `brief`, the daily brief, with its template in `studio:brief`.
 - **A two-line block** in the project's `CLAUDE.md` naming the walls and the skills.
 
@@ -24,15 +25,15 @@ templates), and a workflow pack for the roles. Only one linked pack may declare 
 where two do), so a project takes this pack with a workflow pack that does not declare `brief`.
 
 **Where things stand.** Before this pack, no project the studio runs had these walls in its settings: until this pack
-is linked in a project, agents there can read the studio's secrets. The skill for the studio's own command,
-`studio:trinetra`, comes in a later release, with the command.
+is linked in a project, agents there can read the studio's secrets. The skill for the studio's `onboard` command is
+`studio:onboard`, since `v0.2.0`: the command does the mechanical part of bringing a project on, the skill the rest.
 
 ## How a project takes it
 
 A first link, with no `bonsai.yaml` yet (a person's command, in the project's checkout):
 
 ```sh
-bonsai init --name <project> --source https://github.com/LastStep/bonsai-studio --ref v0.1.0 --yes
+bonsai init --name <project> --source https://github.com/LastStep/bonsai-studio --ref v0.2.0 --yes
 ```
 
 A project already linked adds the pack as an entry in its `bonsai.yaml`, after `base`:
@@ -42,7 +43,7 @@ packs:
   - id: studio                        # the pack
     source: "https://github.com/LastStep/bonsai-studio.git"   # where it is fetched from
     path: null                        # the pack is at its repository's top
-    ref: "v0.1.0"                     # its release tag; the lock records the commit
+    ref: "v0.2.0"                     # its release tag; the lock records the commit
     roles: null                       # the pack declares no roles
 ```
 
@@ -80,6 +81,7 @@ Each file in `agents/` and `skills/` has one row here, and each row names a file
 |---|---|
 | `skills/desk-asks/SKILL.md` | The skill `studio:desk-asks`, no template: when to ask the person, how to word an ask for a phone (context first, one question, two to four options and a recommendation), filing it with `bonsai ask` and reading the answer |
 | `skills/brief/SKILL.md` | The skill `studio:brief`, the template of the document kind `brief`: how to write the daily brief, its fields table and the template to copy |
+| `skills/onboard/SKILL.md` | The skill `studio:onboard`, no template: the onboarding runbook, the steps around the studio's `onboard` command in order (the onboarding's own task, inspect, plan, the person's answer, the quiet moment, their batch, apply, the project's own session, the never-edit probe, check), each with who does it |
 
 ### How each kind of file documents itself
 
@@ -89,7 +91,7 @@ Every file the pack ships says its purpose, when to use it, and every field.
   fails a key in `bonsai/` without one.
 - **A template skill** (`brief`): a fields table, `| Field | Meaning | Allowed values | Example |`, above its
   template, the first fenced block after the table; `bonsai check --pack` holds the two equal.
-- **A skill that is no template** (`desk-asks`): an HTML comment just after the frontmatter, pointing here.
+- **A skill that is no template** (`desk-asks`, `onboard`): an HTML comment just after the frontmatter, pointing here.
 - **`ci/check.sh`**: its header. **`plugin.json`**: this page. **`block.md`**: its leading comment.
 
 ### Skill files: frontmatter fields
