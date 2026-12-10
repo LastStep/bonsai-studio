@@ -12,7 +12,7 @@ format: bonsai.pack/1                 # the format and its version, always the f
 id: studio
 # version: the pack's version, quoted, as X.Y.Z; a release tag must be "v" and this (v0.1.0). plugin.json never
 # carries one: a project pins the pack by commit, and that commit is the version Claude Code sees
-version: "0.2.0"
+version: "0.3.0"
 needs:                                # what a machine needs for the pack; bonsai status --json lists each
   # claude_code: the oldest Claude Code the pack works with, quoted: Bonsai's own floor, so the pack asks for no newer
   # one than Bonsai does; null: none of its own

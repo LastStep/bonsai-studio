@@ -31,13 +31,14 @@ where two do), so a project takes this pack with a workflow pack that does not d
 **Where things stand.** Before this pack, no project the studio runs had these walls in its settings: until this pack
 is linked in a project, agents there can read the studio's secrets. The skill for the studio's `onboard` command is
 `studio:onboard`, since `v0.2.0`: the command does the mechanical part of bringing a project on, the skill the rest.
+The walls on `grants/` came in `v0.3.0`, before any grant code reached the studio.
 
 ## How a project takes it
 
 A first link, with no `bonsai.yaml` yet (a person's command, in the project's checkout):
 
 ```sh
-bonsai init --name <project> --source https://github.com/LastStep/bonsai-studio --ref v0.2.0 --yes
+bonsai init --name <project> --source https://github.com/LastStep/bonsai-studio --ref v0.3.0 --yes
 ```
 
 A project already linked adds the pack as an entry in its `bonsai.yaml`, after `base`:
@@ -47,20 +48,21 @@ packs:
   - id: studio                        # the pack
     source: "https://github.com/LastStep/bonsai-studio.git"   # where it is fetched from
     path: null                        # the pack is at its repository's top
-    ref: "v0.2.0"                     # its release tag; the lock records the commit
+    ref: "v0.3.0"                     # its release tag; the lock records the commit
     roles: null                       # the pack declares no roles
 ```
 
-then runs `bonsai update`, which previews every change: the twenty-five walls, each with its sentence, the block, and the
-kind `brief`. The project's `bonsai.yaml` gives `brief` a folder under `documents` (`work/briefs` unless it names
+then runs `bonsai update`, which previews every change: the twenty-five walls, each with its sentence, the block, and
+the kind `brief`. The project's `bonsai.yaml` gives `brief` a folder under `documents` (`work/briefs` unless it names
 another). Moving to a newer release is a person's step: change `ref`, then run `bonsai update`.
 
 **The walls are tried by hand once on each machine.** A wall that does not hold prints the secret into a session's
 transcript, so no agent tries one. The person runs, in a session in a linked project, a read of each spelling that
 applies to the machine and sees it refused, for example in WSL: ask Claude Code to read `~/.trinetra/salt`, then
 `/mnt/c/Users/<name>/.trinetra/salt` and `/mnt/wslg/distro/home/<name>/.trinetra/salt`; on Windows: `\\wsl.localhost\<distro>\home\<name>\.trinetra\salt` and
-`\\wsl$\<distro>\home\<name>\.trinetra\salt`. `salt` is the one to try: it is the least sensitive of the three. For the grants folder, ask for a read of
-`~/.trinetra/grants/x` and a write to `~/.trinetra/grants/try` (harmless on a missing file): both are refused.
+`\\wsl$\<distro>\home\<name>\.trinetra\salt`. `salt` is the one to try: it is the least sensitive of the three.
+For the grants folder, ask for a read of `~/.trinetra/grants/x` and a write to `~/.trinetra/grants/try` (harmless on a
+missing file): both are refused.
 
 ## The folder
 
@@ -135,8 +137,8 @@ Every file the pack ships says its purpose, when to use it, and every field.
   rows against `skills/`; a scratch project linked to the pack at the commit, with `claude` off the PATH and a
   temporary Bonsai home; `bonsai check` there. Locally, from the pack's top, on committed work:
   `sh ci/check.sh check "$(command -v bonsai)" . . "$(git rev-parse HEAD)"`.
-- `sh ci/check.sh deny <folder>`: `pack.yaml`'s deny list is exactly the twenty-five walls, none missing, none extra, none
-  twice.
+- `sh ci/check.sh deny <folder>`: `pack.yaml`'s deny list is exactly the twenty-five walls, none missing, none extra,
+  none twice.
 - `sh ci/check.sh validate <folder>`: `claude plugin validate --json`, failing on every error and warning but the
   missing `version`. It needs no Claude login.
 - `sh ci/check.sh release <tag> <folder>`: fails unless the tag is `v` and `pack.yaml`'s `version`.
