@@ -1,7 +1,7 @@
 # bonsai/pack.yaml: the studio pack's Bonsai manifest, format bonsai.pack/1. Bonsai's engine reads it when a project
 # links the pack (bonsai init, bonsai update) and when the pack's CI runs bonsai check --pack; Claude Code never reads
-# it. It says who the pack is, what a machine needs, what the engine writes into a project (the fifteen walls on the
-# studio's home, ~/.trinetra) and what the pack declares (the document kind brief). It carries no code: no hook line
+# it. It says who the pack is, what a machine needs, what the engine writes into a project (the twenty-five walls on
+# the studio's home, ~/.trinetra) and what the pack declares (the document kind brief). It carries no code: no hook line
 # and no file the engine writes. Every key carries its comment, at its line's end or on the line just above;
 # bonsai check --pack fails a key without one. Every field's full meaning, type and allowed values:
 # bonsai check --schema bonsai.pack. Text that does not start with a letter is quoted (format-1 YAML). README.md says
@@ -22,11 +22,15 @@ needs:                                # what a machine needs for the pack; bonsa
 block: block.md
 files: []                             # no files: the pack writes nothing into a project but its block and walls
 hooks: []                             # no hook lines: the pack carries no code that runs, so it links with --yes alone
-# deny: the fifteen walls on the studio's home, ~/.trinetra: its token (the bridge's key to the server), its deploy
-# key and its salt (the key of every input hash), each spelled five ways, for the five ways one machine reaches that
-# home: this home (~/), the Windows home from WSL (//mnt/c/Users/*/), WSL's home from Windows by its two network names
+# deny: the twenty-five walls on the studio's home, ~/.trinetra: its token (the bridge's key to the server), its
+# deploy key and its salt (the key of every input hash), and its grants folder (grants/: the devices that may act for
+# the person, and their windows), each spelled five ways, for the five ways one machine reaches that home: this home
+# (~/), the Windows home from WSL (//mnt/c/Users/*/), WSL's home from Windows by its two network names
 # (//wsl.localhost/ and //wsl$/), and WSL's home through WSLg's mount of it (//mnt/wslg/distro/home/*/; a hand trial
-# on 24 Oct 2026 found it reaches the real home). ci/check.sh deny holds this list to the fifteen, rule for rule
+# on 24 Oct 2026 found it reaches the real home). The three files are walled for Read; the grants folder for Read and
+# Edit (Claude Code's Edit rules cover every tool that writes a file), so no agent reads a grant or writes one. These
+# walls stop Claude Code's own file tools only: a shell command can still reach the folder, so they are a tripwire,
+# not a lock (the studio's bug TB-069). ci/check.sh deny holds this list to the twenty-five, rule for rule
 deny:
   - rule: "Read(~/.trinetra/token)"                                   # this home
     why: "Agents cannot read the token kept in ~/.trinetra/token."   # the preview's sentence
@@ -58,6 +62,26 @@ deny:
     why: "Agents in WSL cannot read the home's .trinetra/deploy_ed25519 through WSLg's mount, /mnt/wslg/distro."   # the preview's sentence
   - rule: "Read(//mnt/wslg/distro/home/*/.trinetra/salt)"             # WSL's home, through WSLg's mount
     why: "Agents in WSL cannot read the home's .trinetra/salt through WSLg's mount, /mnt/wslg/distro."   # the preview's sentence
+  - rule: "Read(~/.trinetra/grants/**)"                               # this home, the grants folder
+    why: "Agents cannot read ~/.trinetra/grants/, the devices that may act for the person."   # the preview's sentence
+  - rule: "Edit(~/.trinetra/grants/**)"                               # this home, the grants folder: every write
+    why: "Agents cannot write ~/.trinetra/grants/, the devices that may act for the person."   # the preview's sentence
+  - rule: "Read(//mnt/c/Users/*/.trinetra/grants/**)"                 # the Windows home, from WSL, the grants folder
+    why: "Agents in WSL cannot read the Windows home's .trinetra/grants/."   # the preview's sentence
+  - rule: "Edit(//mnt/c/Users/*/.trinetra/grants/**)"                 # the Windows home, from WSL, the grants folder: every write
+    why: "Agents in WSL cannot write the Windows home's .trinetra/grants/."   # the preview's sentence
+  - rule: "Read(//wsl.localhost/*/home/*/.trinetra/grants/**)"        # WSL's home, from Windows, the grants folder
+    why: "Agents on Windows cannot read a WSL home's .trinetra/grants/ through wsl.localhost."   # the preview's sentence
+  - rule: "Edit(//wsl.localhost/*/home/*/.trinetra/grants/**)"        # WSL's home, from Windows, the grants folder: every write
+    why: "Agents on Windows cannot write a WSL home's .trinetra/grants/ through wsl.localhost."   # the preview's sentence
+  - rule: "Read(//wsl$/*/home/*/.trinetra/grants/**)"                 # WSL's home, from Windows (wsl$), the grants folder
+    why: "Agents on Windows cannot read a WSL home's .trinetra/grants/ through wsl$."   # the preview's sentence
+  - rule: "Edit(//wsl$/*/home/*/.trinetra/grants/**)"                 # WSL's home, from Windows (wsl$), the grants folder: every write
+    why: "Agents on Windows cannot write a WSL home's .trinetra/grants/ through wsl$."   # the preview's sentence
+  - rule: "Read(//mnt/wslg/distro/home/*/.trinetra/grants/**)"        # WSL's home, through WSLg's mount, the grants folder
+    why: "Agents in WSL cannot read the home's .trinetra/grants/ through WSLg's mount, /mnt/wslg/distro."   # the preview's sentence
+  - rule: "Edit(//mnt/wslg/distro/home/*/.trinetra/grants/**)"        # WSL's home, through WSLg's mount, the grants folder: every write
+    why: "Agents in WSL cannot write the home's .trinetra/grants/ through WSLg's mount, /mnt/wslg/distro."   # the preview's sentence
 # documents: the one document kind the pack declares, the daily brief, with its template in skill studio:brief. A
 # project keeps its place in its bonsai.yaml's documents, under the kind's name. Only one linked pack may declare a
 # kind (the engine refuses two), so a project takes this pack with a workflow pack that no longer declares brief
