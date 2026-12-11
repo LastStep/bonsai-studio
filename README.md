@@ -6,10 +6,11 @@ keeps a home of its own on each machine, `~/.trinetra`, with the keys it works w
 needs from that studio:
 
 - **Twenty-five walls**: deny rules that stop agents reading the three secrets in the studio's home: `token` (the key
-  the studio's bridge uses to reach its server), `deploy_ed25519` (the key that deploys the server) and `salt` (the key
-  of every input hash the studio records); and stop them reading or writing its `grants/` folder (the devices that may
-  act for the person, and their windows: a `Read` and an `Edit` rule, Claude Code's `Edit` rules covering every tool
-  that writes a file). Each is spelled five ways, for the five ways one machine reaches that home:
+  the studio's bridge uses to reach its server), `deploy_ed25519*` (the key that deploys the server, by every name:
+  the key, its `.pub`, and the `.new` pair a key rotation makes beside it) and `salt` (the key of every input hash the
+  studio records); and stop them reading or writing its `grants/` folder (the devices that may act for the person, and
+  their windows: a `Read` and an `Edit` rule, Claude Code's `Edit` rules covering every tool that writes a file). Each
+  is spelled five ways, for the five ways one machine reaches that home:
   this home (`~/.trinetra/`), the Windows home from WSL (`//mnt/c/Users/*/.trinetra/`), a WSL home from Windows by its
   two network names (`//wsl.localhost/*/home/*/.trinetra/`, `//wsl$/*/home/*/.trinetra/`), and a WSL home through
   WSLg's mount of it (`//mnt/wslg/distro/home/*/.trinetra/`), which a hand trial found reaches the real home.
@@ -31,14 +32,15 @@ where two do), so a project takes this pack with a workflow pack that does not d
 **Where things stand.** Before this pack, no project the studio runs had these walls in its settings: until this pack
 is linked in a project, agents there can read the studio's secrets. The skill for the studio's `onboard` command is
 `studio:onboard`, since `v0.2.0`: the command does the mechanical part of bringing a project on, the skill the rest.
-The walls on `grants/` came in `v0.3.0`, before any grant code reached the studio.
+The walls on `grants/` came in `v0.3.0`, before any grant code reached the studio; `v0.3.1` widens the deploy key's
+walls to every name the deploy kit gives it (`deploy_ed25519*`).
 
 ## How a project takes it
 
 A first link, with no `bonsai.yaml` yet (a person's command, in the project's checkout):
 
 ```sh
-bonsai init --name <project> --source https://github.com/LastStep/bonsai-studio --ref v0.3.0 --yes
+bonsai init --name <project> --source https://github.com/LastStep/bonsai-studio --ref v0.3.1 --yes
 ```
 
 A project already linked adds the pack as an entry in its `bonsai.yaml`, after `base`:
@@ -48,7 +50,7 @@ packs:
   - id: studio                        # the pack
     source: "https://github.com/LastStep/bonsai-studio.git"   # where it is fetched from
     path: null                        # the pack is at its repository's top
-    ref: "v0.3.0"                     # its release tag; the lock records the commit
+    ref: "v0.3.1"                     # its release tag; the lock records the commit
     roles: null                       # the pack declares no roles
 ```
 

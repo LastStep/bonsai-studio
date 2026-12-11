@@ -41,7 +41,8 @@
 #   sh ci/check.sh deny <folder>
 #     The walls check, this pack's own: bonsai/pack.yaml's deny rules are exactly the twenty-five below, rule for
 #     rule, in any order, none missing, none extra and none twice: a Read rule on each of the studio home's token,
-#     deploy_ed25519 and salt, and a Read and an Edit rule on its grants folder (grants/**), each spelled the five ways
+#     deploy_ed25519* (the deploy key by every name: the key, its .pub, a rotation's .new pair; pack 0.3.1) and salt,
+#     and a Read and an Edit rule on its grants folder (grants/**), each spelled the five ways
 #     one machine reaches that home (~/.trinetra/, //mnt/c/Users/*/.trinetra/, //wsl.localhost/*/home/*/.trinetra/,
 #     //wsl$/*/home/*/.trinetra/, //mnt/wslg/distro/home/*/.trinetra/). The first twelve were Bonsai's workflow pack's
 #     until it dropped them (Bonsai commit 6f8783ea, 22 Oct 2026); the WSLg three were added after a hand trial on 24
@@ -239,7 +240,7 @@ walls() {
 	# shellcheck disable=SC2088 # the tilde is the rule's own spelling, never a path to expand
 	for home in '~/.trinetra' '//mnt/c/Users/*/.trinetra' '//wsl.localhost/*/home/*/.trinetra' '//wsl$/*/home/*/.trinetra' \
 		'//mnt/wslg/distro/home/*/.trinetra'; do
-		for f in token deploy_ed25519 salt; do
+		for f in token 'deploy_ed25519*' salt; do
 			printf 'Read(%s/%s)\n' "$home" "$f"
 		done
 		for t in Read Edit; do

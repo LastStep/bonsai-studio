@@ -12,7 +12,7 @@ format: bonsai.pack/1                 # the format and its version, always the f
 id: studio
 # version: the pack's version, quoted, as X.Y.Z; a release tag must be "v" and this (v0.1.0). plugin.json never
 # carries one: a project pins the pack by commit, and that commit is the version Claude Code sees
-version: "0.3.0"
+version: "0.3.1"
 needs:                                # what a machine needs for the pack; bonsai status --json lists each
   # claude_code: the oldest Claude Code the pack works with, quoted: Bonsai's own floor, so the pack asks for no newer
   # one than Bonsai does; null: none of its own
@@ -27,39 +27,40 @@ hooks: []                             # no hook lines: the pack carries no code 
 # the person, and their windows), each spelled five ways, for the five ways one machine reaches that home: this home
 # (~/), the Windows home from WSL (//mnt/c/Users/*/), WSL's home from Windows by its two network names
 # (//wsl.localhost/ and //wsl$/), and WSL's home through WSLg's mount of it (//mnt/wslg/distro/home/*/; a hand trial
-# on 24 Oct 2026 found it reaches the real home). The three files are walled for Read; the grants folder for Read and
-# Edit (Claude Code's Edit rules cover every tool that writes a file), so no agent reads a grant or writes one. These
-# walls stop Claude Code's own file tools only: a shell command can still reach the folder, so they are a tripwire,
+# on 24 Oct 2026 found it reaches the real home). The three secrets are walled for Read, the deploy key by every name the
+# deploy kit gives it (deploy_ed25519*: the key, its .pub, and the .new pair a rotation makes beside it; pack 0.3.1);
+# the grants folder for Read and Edit (Claude Code's Edit rules cover every tool that writes a file), so no agent reads
+# a grant or writes one. These walls stop Claude Code's own file tools only: a shell command can still reach the folder, so they are a tripwire,
 # not a lock (the studio's bug TB-069). ci/check.sh deny holds this list to the twenty-five, rule for rule
 deny:
   - rule: "Read(~/.trinetra/token)"                                   # this home
     why: "Agents cannot read the token kept in ~/.trinetra/token."   # the preview's sentence
-  - rule: "Read(~/.trinetra/deploy_ed25519)"                          # this home
-    why: "Agents cannot read the deploy key kept in ~/.trinetra/deploy_ed25519."   # the preview's sentence
+  - rule: "Read(~/.trinetra/deploy_ed25519*)"                         # this home
+    why: "Agents cannot read the deploy key kept in ~/.trinetra/deploy_ed25519*: the key, its .pub, a rotation's .new."   # the preview's sentence
   - rule: "Read(~/.trinetra/salt)"                                    # this home
     why: "Agents cannot read the secret salt kept in ~/.trinetra/salt."   # the preview's sentence
   - rule: "Read(//mnt/c/Users/*/.trinetra/token)"                     # the Windows home, from WSL
     why: "Agents in WSL cannot read the Windows home's .trinetra/token."   # the preview's sentence
-  - rule: "Read(//mnt/c/Users/*/.trinetra/deploy_ed25519)"            # the Windows home, from WSL
-    why: "Agents in WSL cannot read the Windows home's .trinetra/deploy_ed25519."   # the preview's sentence
+  - rule: "Read(//mnt/c/Users/*/.trinetra/deploy_ed25519*)"           # the Windows home, from WSL
+    why: "Agents in WSL cannot read the Windows home's .trinetra/deploy_ed25519*."   # the preview's sentence
   - rule: "Read(//mnt/c/Users/*/.trinetra/salt)"                      # the Windows home, from WSL
     why: "Agents in WSL cannot read the Windows home's .trinetra/salt."   # the preview's sentence
   - rule: "Read(//wsl.localhost/*/home/*/.trinetra/token)"            # WSL's home, from Windows
     why: "Agents on Windows cannot read a WSL home's .trinetra/token through wsl.localhost."   # the preview's sentence
-  - rule: "Read(//wsl.localhost/*/home/*/.trinetra/deploy_ed25519)"   # WSL's home, from Windows
-    why: "Agents on Windows cannot read a WSL home's .trinetra/deploy_ed25519 through wsl.localhost."   # the preview's sentence
+  - rule: "Read(//wsl.localhost/*/home/*/.trinetra/deploy_ed25519*)"  # WSL's home, from Windows
+    why: "Agents on Windows cannot read a WSL home's .trinetra/deploy_ed25519* through wsl.localhost."   # the preview's sentence
   - rule: "Read(//wsl.localhost/*/home/*/.trinetra/salt)"             # WSL's home, from Windows
     why: "Agents on Windows cannot read a WSL home's .trinetra/salt through wsl.localhost."   # the preview's sentence
   - rule: "Read(//wsl$/*/home/*/.trinetra/token)"                     # WSL's home, from Windows (wsl$)
     why: "Agents on Windows cannot read a WSL home's .trinetra/token through wsl$."   # the preview's sentence
-  - rule: "Read(//wsl$/*/home/*/.trinetra/deploy_ed25519)"            # WSL's home, from Windows (wsl$)
-    why: "Agents on Windows cannot read a WSL home's .trinetra/deploy_ed25519 through wsl$."   # the preview's sentence
+  - rule: "Read(//wsl$/*/home/*/.trinetra/deploy_ed25519*)"           # WSL's home, from Windows (wsl$)
+    why: "Agents on Windows cannot read a WSL home's .trinetra/deploy_ed25519* through wsl$."   # the preview's sentence
   - rule: "Read(//wsl$/*/home/*/.trinetra/salt)"                      # WSL's home, from Windows (wsl$)
     why: "Agents on Windows cannot read a WSL home's .trinetra/salt through wsl$."   # the preview's sentence
   - rule: "Read(//mnt/wslg/distro/home/*/.trinetra/token)"            # WSL's home, through WSLg's mount
     why: "Agents in WSL cannot read the home's .trinetra/token through WSLg's mount, /mnt/wslg/distro."   # the preview's sentence
-  - rule: "Read(//mnt/wslg/distro/home/*/.trinetra/deploy_ed25519)"   # WSL's home, through WSLg's mount
-    why: "Agents in WSL cannot read the home's .trinetra/deploy_ed25519 through WSLg's mount, /mnt/wslg/distro."   # the preview's sentence
+  - rule: "Read(//mnt/wslg/distro/home/*/.trinetra/deploy_ed25519*)"  # WSL's home, through WSLg's mount
+    why: "Agents in WSL cannot read the home's .trinetra/deploy_ed25519* through WSLg's mount, /mnt/wslg/distro."   # the preview's sentence
   - rule: "Read(//mnt/wslg/distro/home/*/.trinetra/salt)"             # WSL's home, through WSLg's mount
     why: "Agents in WSL cannot read the home's .trinetra/salt through WSLg's mount, /mnt/wslg/distro."   # the preview's sentence
   - rule: "Read(~/.trinetra/grants/**)"                               # this home, the grants folder
